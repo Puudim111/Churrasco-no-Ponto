@@ -181,6 +181,37 @@ color:var(--ink);font-size:1.5rem;cursor:pointer}
 text-align:center}
 .horas small{display:block;font-size:.85rem;color:var(--muted);
 font-weight:600}
+.calendario{max-width:520px;background:var(--card);
+border:1px solid var(--line);border-radius:var(--raio);padding:18px}
+.cal-topo{display:flex;align-items:center;justify-content:space-between;
+gap:12px;margin-bottom:12px}
+.cal-mes{font-weight:800;font-size:1.1rem;text-align:center}
+.cal-mes::first-letter{text-transform:uppercase}
+.cal-nav{width:44px;height:44px;border-radius:50%;
+border:1px solid var(--line);background:var(--bg2);color:var(--ink);
+font-size:1.3rem;line-height:1;cursor:pointer}
+.cal-nav:hover:not(:disabled){border-color:var(--brasa)}
+.cal-nav:disabled{opacity:.35;cursor:not-allowed}
+.cal-semana,.cal-dias{display:grid;grid-template-columns:repeat(7,1fr);
+gap:4px}
+.cal-semana{margin-bottom:6px;text-align:center;font-size:.82rem;
+font-weight:700;color:var(--muted)}
+.cal-semana .fds{color:var(--brasa2)}
+.cal-dia{min-width:0;height:44px;border-radius:12px;
+border:1px solid transparent;background:transparent;color:var(--ink);
+font:inherit;font-weight:700;padding:0;cursor:pointer;
+transition:border-color .15s ease,background .15s ease}
+.cal-dia.fds{color:var(--brasa2);background:rgba(255,176,32,.09)}
+.cal-dia.hoje{border-color:var(--muted)}
+.cal-dia:hover:not(:disabled){border-color:var(--brasa)}
+.cal-dia:disabled{opacity:.35;cursor:not-allowed}
+.cal-dia.is-on{background:var(--brasa);border-color:var(--brasa);
+color:#1a0b03}
+.cal-dia:focus-visible,.cal-nav:focus-visible{
+outline:3px solid var(--brasa2);outline-offset:2px}
+.calendario+.preco-nota{max-width:520px;margin-bottom:6px;
+color:var(--ink);font-weight:600}
+.cal-aviso{max-width:520px;color:var(--muted);font-size:.92rem}
 .resumo{position:sticky;top:96px;background:var(--card);
 border:1px solid var(--brasa);border-radius:var(--raio);
 padding:32px;box-shadow:0 30px 60px rgba(0,0,0,.55)}
@@ -195,6 +226,11 @@ padding-bottom:10px}
 .preco-grande{font-size:3.1rem;font-weight:900;color:var(--brasa2);
 line-height:1}
 .preco-nota{color:var(--muted);font-size:.92rem;margin:10px 0 22px}
+.pagamento{background:var(--brasa2);color:#1a0b03;border-radius:14px;
+padding:16px 20px;font-weight:800;font-size:1.15rem;line-height:1.35;
+text-wrap:balance}
+.resumo .pagamento{margin:16px 0 0}
+#tabela .pagamento{margin-top:24px;font-size:1.35rem;text-align:center}
 .tabela-wrap{overflow-x:auto;max-width:100%;margin-top:42px;border:1px solid
 var(--line);border-radius:var(--raio)}
 table{width:100%;border-collapse:collapse;min-width:620px;
@@ -324,7 +360,7 @@ transform:none;transition:none}html{scroll-behavior:auto}}
 <section class="section montador" id="monte"><div class="wrap">
 <p class="eyebrow reveal">Monte seu evento</p>
 <h2 class="reveal">Valor na hora, sem surpresa</h2>
-<p class="lead reveal">Informe os convidados, o dia e o tempo de serviço. O valor aparece aqui mesmo.</p>
+<p class="lead reveal">Informe os convidados, o tempo de serviço e a data. O valor aparece aqui mesmo.</p>
 <div class="montador-grid">
 <div>
 <div class="grupo"><h3>1 · Quantos convidados?</h3>
@@ -341,6 +377,18 @@ transform:none;transition:none}html{scroll-behavior:auto}}
 <button type="button" id="horas-mais" aria-label="Aumentar horas">+</button>
 </div>
 <p class="preco-nota" id="horas-nota">As 4 horas já estão no valor da tabela.</p></div>
+<div class="grupo"><h3 id="cal-titulo">4 · Qual a data?</h3>
+<div class="calendario" role="group" aria-labelledby="cal-titulo">
+<div class="cal-topo">
+<button type="button" class="cal-nav" id="cal-anterior" aria-label="Mês anterior">‹</button>
+<span class="cal-mes" id="cal-mes" aria-live="polite"></span>
+<button type="button" class="cal-nav" id="cal-proximo" aria-label="Próximo mês">›</button>
+</div>
+<div class="cal-semana" aria-hidden="true"><span class="fds">dom</span><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span class="fds">sáb</span></div>
+<div class="cal-dias" id="cal-dias"></div>
+</div>
+<p class="preco-nota" id="cal-nota" aria-live="polite"></p>
+<p class="cal-aviso">Este calendário não mostra datas livres ou ocupadas. A disponibilidade é confirmada pelo WhatsApp.</p></div>
 </div>
 <aside class="resumo" aria-label="Resumo do evento">
 <h3>Seu evento</h3>
@@ -348,10 +396,12 @@ transform:none;transition:none}html{scroll-behavior:auto}}
 <div><dt>Serviço</dt><dd id="res-servico">Buffet Completo</dd></div>
 <div id="res-acomp-linha"><dt>Acompanhamentos</dt><dd id="res-acomp">farofa, maionese, vinagrete e arroz</dd></div>
 <div><dt>Convidados</dt><dd id="res-pessoas">50 pessoas</dd></div>
+<div><dt>Data</dt><dd id="res-data">A definir</dd></div>
 <div><dt>Dia</dt><dd id="res-dia">Dia normal</dd></div>
 <div><dt>Duração</dt><dd id="res-horas">4 horas</dd></div>
 </dl>
 <p class="preco-grande" id="res-preco">R$ 650,00</p>
+<p class="pagamento">50% do valor na reserva e os outros 50% no dia do evento.</p>
 <p class="preco-nota" id="res-nota">Serviço de 4 horas. Hora extra, feriado e eventos com mais de 100 pessoas combinamos no WhatsApp.</p>
 <button type="button" class="btn btn-whats" id="btn-whatsapp">Mandar no WhatsApp</button>
 <p class="preco-nota" id="whats-status" aria-live="polite" style="margin-top:14px"></p>
@@ -365,6 +415,7 @@ transform:none;transition:none}html{scroll-behavior:auto}}
 <div class="tabela-wrap reveal"><table>
 <thead><tr><th>Convidados</th><th>Dia normal</th><th>Fim de semana</th><th>Dia normal</th></tr></thead>
 <tbody><tr><td>20 pessoas</td><td>R$ 400,00</td><td>R$ 450,00</td><td>R$ 20,00 / pessoa</td></tr><tr><td>30 pessoas</td><td>R$ 450,00</td><td>R$ 520,00</td><td>R$ 15,00 / pessoa</td></tr><tr><td>40 pessoas</td><td>R$ 550,00</td><td>R$ 630,00</td><td>R$ 13,75 / pessoa</td></tr><tr><td>50 pessoas</td><td>R$ 650,00</td><td>R$ 750,00</td><td>R$ 13,00 / pessoa</td></tr><tr><td>60 pessoas</td><td>R$ 750,00</td><td>R$ 860,00</td><td>R$ 12,50 / pessoa</td></tr><tr><td>70 pessoas</td><td>R$ 820,00</td><td>R$ 940,00</td><td>R$ 11,71 / pessoa</td></tr><tr><td>80 pessoas</td><td>R$ 900,00</td><td>R$ 1.035,00</td><td>R$ 11,25 / pessoa</td></tr><tr><td>90 pessoas</td><td>R$ 980,00</td><td>R$ 1.130,00</td><td>R$ 10,89 / pessoa</td></tr><tr><td>100 pessoas</td><td>R$ 1.050,00</td><td>R$ 1.210,00</td><td>R$ 10,50 / pessoa</td></tr></tbody></table></div>
+<p class="pagamento">50% do valor na reserva e os outros 50% no dia do evento.</p>
 <p class="preco-nota" style="margin-top:18px">Deslocamento fora da região, horas extras, feriados e eventos acima de 100 pessoas serão orçados à parte. Agendamento mediante confirmação de data e horário.</p>
 </div></section>
 
@@ -416,7 +467,7 @@ transform:none;transition:none}html{scroll-behavior:auto}}
 (function(){"use strict";
 var precos={"20": [400.0, 450.0], "30": [450.0, 520.0], "40": [550.0, 630.0], "50": [650.0, 750.0], "60": [750.0, 860.0], "70": [820.0, 940.0], "80": [900.0, 1035.0], "90": [980.0, 1130.0], "100": [1050.0, 1210.0]};
 var numero="5519992522200";
-var estado={servico:"Buffet Completo",pessoas:50,dia:0,horas:4,
+var estado={servico:"Buffet Completo",pessoas:50,dia:0,horas:4,data:null,
 acomp:{farofa:true,maionese:true,vinagrete:true,arroz:true}};
 if(!precos[String(estado.pessoas)]){
 estado.pessoas=+Object.keys(precos)[0];}
@@ -432,12 +483,62 @@ function(k){return estado.acomp[k];})
 if(!sel.length)return "nenhum selecionado";
 if(sel.length===1)return sel[0];
 return sel.slice(0,-1).join(", ")+" e "+sel[sel.length-1];}
+var SEMANA=["domingo","segunda-feira","terça-feira","quarta-feira",
+"quinta-feira","sexta-feira","sábado"];
+var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho",
+"agosto","setembro","outubro","novembro","dezembro"];
+function hoje(){var d=new Date();
+return new Date(d.getFullYear(),d.getMonth(),d.getDate());}
+function ehFds(d){return d.getDay()===0||d.getDay()===6;}
+function mesmoDia(a,b){return !!a&&!!b&&a.getTime()===b.getTime();}
+function dataCurta(d){return ("0"+d.getDate()).slice(-2)+"/"+
+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear();}
+function dataTexto(d){return SEMANA[d.getDay()]+", "+dataCurta(d);}
+var mesVisivel=new Date(hoje().getFullYear(),hoje().getMonth(),1);
+function marcarDia(dia){estado.dia=dia;
+document.querySelectorAll("#seg-dia .pill").forEach(function(p){
+var ativo=+p.dataset.dia===dia;
+p.classList.toggle("is-on",ativo);
+p.setAttribute("aria-pressed",ativo?"true":"false");});}
+function notaData(texto){el("cal-nota").textContent=texto||(estado.data?
+dataTexto(estado.data)+": preço de "+
+(estado.dia?"fim de semana":"dia normal")+" aplicado.":
+"Sábado e domingo usam o preço de fim de semana.");}
+function desenharCalendario(foco){
+var h=hoje(),ano=mesVisivel.getFullYear(),mes=mesVisivel.getMonth();
+var total=new Date(ano,mes+1,0).getDate(),caixa=el("cal-dias");
+var tab=null,primeiro=null;caixa.textContent="";
+el("cal-mes").textContent=MESES[mes]+" de "+ano;
+el("cal-anterior").disabled=mesVisivel<=h;
+for(var n=1;n<=total;n++){
+var d=new Date(ano,mes,n),b=document.createElement("button");
+b.type="button";b.className="cal-dia";b.textContent=n;
+b.dataset.n=n;b.tabIndex=-1;
+if(n===1)b.style.gridColumnStart=d.getDay()+1;
+if(ehFds(d))b.classList.add("fds");
+if(mesmoDia(d,h)){b.classList.add("hoje");
+b.setAttribute("aria-current","date");}
+var ativo=mesmoDia(d,estado.data);
+b.classList.toggle("is-on",ativo);
+b.setAttribute("aria-pressed",ativo?"true":"false");
+b.setAttribute("aria-label",SEMANA[d.getDay()]+", "+n+" de "+
+MESES[mes]+" de "+ano);
+if(d<h)b.disabled=true;
+else{if(!primeiro)primeiro=b;
+if(foco?n===foco:ativo)tab=b;}
+caixa.appendChild(b);}
+tab=tab||primeiro;
+if(tab){tab.tabIndex=0;if(foco)tab.focus();}}
+function mudarMes(passo){
+mesVisivel=new Date(mesVisivel.getFullYear(),
+mesVisivel.getMonth()+passo,1);desenharCalendario();}
 function atualizar(){
 var preco=precos[String(estado.pessoas)][estado.dia];
 el("res-servico").textContent=estado.servico;
 el("res-acomp-linha").style.display="flex";
 el("res-acomp").textContent=listaAcomp();
 el("res-pessoas").textContent=estado.pessoas+" pessoas";
+el("res-data").textContent=estado.data?dataTexto(estado.data):"A definir";
 el("res-dia").textContent=estado.dia?"Fim de semana":"Dia normal";
 el("res-horas").textContent=estado.horas+" horas";
 el("res-preco").textContent=moeda(preco);
@@ -480,12 +581,30 @@ pill.setAttribute("aria-pressed","true");
 estado.pessoas=+pill.dataset.pessoas;atualizar();});});
 document.querySelectorAll("#seg-dia .pill").forEach(function(pill){
 pill.addEventListener("click",function(){
-document.querySelectorAll("#seg-dia .pill").forEach(function(p){
-p.classList.remove("is-on");
-p.setAttribute("aria-pressed","false");});
-pill.classList.add("is-on");
-pill.setAttribute("aria-pressed","true");
-estado.dia=+pill.dataset.dia;atualizar();});});
+var dia=+pill.dataset.dia,aviso="";
+if(estado.data&&dia!==(ehFds(estado.data)?1:0)){
+aviso="A data "+dataCurta(estado.data)+" foi desmarcada porque não é "+
+(dia?"fim de semana":"dia normal")+". Escolha outra no calendário.";
+estado.data=null;}
+marcarDia(dia);desenharCalendario();notaData(aviso);atualizar();});});
+el("cal-anterior").addEventListener("click",function(){mudarMes(-1);});
+el("cal-proximo").addEventListener("click",function(){mudarMes(1);});
+el("cal-dias").addEventListener("click",function(e){
+var b=e.target.closest(".cal-dia");if(!b||b.disabled)return;
+var n=+b.dataset.n;
+var d=new Date(mesVisivel.getFullYear(),mesVisivel.getMonth(),n);
+if(mesmoDia(d,estado.data))estado.data=null;
+else{estado.data=d;marcarDia(ehFds(d)?1:0);}
+desenharCalendario(n);notaData();atualizar();});
+el("cal-dias").addEventListener("keydown",function(e){
+var passo={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
+var b=e.target.closest(".cal-dia");if(!passo||!b)return;
+e.preventDefault();
+var d=new Date(mesVisivel.getFullYear(),mesVisivel.getMonth(),
++b.dataset.n+passo);
+if(d<hoje())return;
+mesVisivel=new Date(d.getFullYear(),d.getMonth(),1);
+desenharCalendario(d.getDate());});
 el("horas-menos").addEventListener("click",function(){
 if(estado.horas>4)estado.horas--;atualizar();});
 el("horas-mais").addEventListener("click",function(){
@@ -497,11 +616,11 @@ var msg="Olá! Quero confirmar a data do meu evento.\n"+
 (estado.servico==="Buffet Completo"?
 "Acompanhamentos: "+listaAcomp()+"\n":"")+
 "Convidados: "+estado.pessoas+" pessoas\n"+
+"Data do evento: "+(estado.data?dataTexto(estado.data):"a definir")+"\n"+
 "Dia: "+(estado.dia?"fim de semana":"dia normal")+"\n"+
 "Duração: "+estado.horas+" horas\n"+
 "Valor do serviço de 4 horas: "+moeda(preco)+
-(estado.horas>4?" (horas extras a orçar)":"")+"\n"+
-"Data do evento: ";
+(estado.horas>4?" (horas extras a orçar)":"");
 if(numero){window.open("https://wa.me/"+numero+"?text="+
 encodeURIComponent(msg),"_blank","noopener");}
 else{if(navigator.clipboard)navigator.clipboard.writeText(msg);
@@ -516,7 +635,7 @@ document.querySelectorAll(".reveal").forEach(function(item){
 io.observe(item);});}
 else{document.querySelectorAll(".reveal").forEach(function(item){
 item.classList.add("visivel");});}
-atualizar();
+desenharCalendario();notaData();atualizar();
 })();
 </script>
 </body>
